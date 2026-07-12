@@ -640,13 +640,6 @@
             <button onclick="toggleFlatBox('settingsBlock')">Settings</button>
         </div>
 
-        <!-- Segmented Navigation Tabs for Modes -->
-        <div class="nav-tabs-bar" style="display: flex; background: var(--panel); border-bottom: 3px solid var(--border); z-index: 9;">
-            <button id="navTab-text" onclick="changeEngineMode('text')" style="flex: 1; border: none !important; border-right: 2px solid var(--border) !important; padding: 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: #000000 !important; color: #ffffff !important; cursor: pointer;">🏠 Home Chat</button>
-            <button id="navTab-collab" onclick="changeEngineMode('collab')" style="flex: 1; border: none !important; border-right: 2px solid var(--border) !important; padding: 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: transparent !important; color: var(--text) !important; cursor: pointer;">👥 Collab Rooms</button>
-            <button id="navTab-apps" onclick="changeEngineMode('apps')" style="flex: 1; border: none !important; padding: 10px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: transparent !important; color: var(--text) !important; cursor: pointer;">⚡ App Maker</button>
-        </div>
-
         <div id="historyBlock" class="panel-drawer">
             <input type="text" id="searchInp" onkeyup="searchLogsInline()" placeholder="Filter history..." style="width:100%; margin-bottom:6px;">
             <div id="logsViewStack" style="max-height:140px; overflow-y:auto;"></div>
@@ -749,17 +742,6 @@
                         <span style="font-size:12px; font-weight:bold; color:#000000;">AI App Generator</span>
                         <textarea id="aiAppPrompt" placeholder="Describe the layout rules (e.g. 'A beautiful text message game where choices save automatically')" style="width:100%; height:50px; font-size:12px; margin-top:4px; border:2px solid var(--border); border-radius:0px !important; font-family:inherit;"></textarea>
                         
-                        <!-- Pre-made App Templates -->
-                        <div style="margin-top: 6px; margin-bottom: 6px;">
-                            <span style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #64748b; display: block; margin-bottom: 4px;">Click an Idea to pre-fill prompt:</span>
-                            <div style="display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;">
-                                <button onclick="prefillAppTemplate('Retro Tetris Game', 'A full retro block-matching Tetris game. Responsive, uses arrow keys or neat touch-button overlays on Kindle viewports, tracks high score locally.')" style="font-size: 9px; padding: 3px 6px; flex: none; background: #fff !important; color: #000 !important; border: 1px solid #000 !important; cursor:pointer;">🎮 Tetris</button>
-                                <button onclick="prefillAppTemplate('Local Diary & Note Saver', 'A notepad utility to draft and save private text items. Includes search, lists of notes, edit controls, and uses localStorage state to persist them.')" style="font-size: 9px; padding: 3px 6px; flex: none; background: #fff !important; color: #000 !important; border: 1px solid #000 !important; cursor:pointer;">📝 Note Saver</button>
-                                <button onclick="prefillAppTemplate('Kindle Chess Game', 'A classic Chess board app allowing single-player practice or passing-play. Beautiful high-contrast board matching retro aesthetics, click-to-move pieces.')" style="font-size: 9px; padding: 3px 6px; flex: none; background: #fff !important; color: #000 !important; border: 1px solid #000 !important; cursor:pointer;">♟️ Chess</button>
-                                <button onclick="prefillAppTemplate('Dynamic Paint Canvas', 'A sketch pad drawing board with brush size selection, color selector palette, an undo button, and an export canvas image utility.')" style="font-size: 9px; padding: 3px 6px; flex: none; background: #fff !important; color: #000 !important; border: 1px solid #000 !important; cursor:pointer;">🎨 Draw Pad</button>
-                            </div>
-                        </div>
-
                         <button id="aiGenAppBtn" onclick="triggerAiAppGeneration()" style="width:100%; margin-top:6px; font-size:12px; background:#000000 !important; color:white !important; border:2px solid #000000 !important; padding:6px; border-radius:0px !important; cursor:pointer;">AI Generate Code</button>
                     </div>
 
@@ -790,39 +772,7 @@
             </div>
 
             <div id="outputLines">
-                <div class="chat-line"><i>Snipe AI. Click Quick Tools or use commands like /i to gen image, /s to search, /is to image search, /ascii to create art...</i></div>
-            </div>
-        </div>
-
-        <!-- Quick Console Dashboard Panel -->
-        <div class="quick-dashboard-panel" style="display: block; border-top: 3px solid var(--border); background: #fafafa; padding: 10px 14px; box-sizing: border-box;">
-            <!-- Top sub-row: Command Chips -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em;">Console Commands:</span>
-                <div style="font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 6px;">
-                    <span style="color: #64748b;">Tier:</span>
-                    <span id="quickModelBadge" onclick="cycleModelSetting()" style="cursor: pointer; background: #000000; color: #ffffff; padding: 2px 6px; font-size: 10px; border-radius: 0px !important;" title="Click to rotate AI models instantly">UNRESTRICTED</span>
-                </div>
-            </div>
-            
-            <div class="command-chips-container" style="display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none;">
-                <button onclick="triggerQuickCommand('image')" style="font-size: 11px; padding: 6px 10px; flex: none; display: flex; align-items: center; gap: 4px; background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; cursor:pointer;">🖼️ Gen Image</button>
-                <button onclick="triggerQuickCommand('search')" style="font-size: 11px; padding: 6px 10px; flex: none; display: flex; align-items: center; gap: 4px; background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; cursor:pointer;">🔍 Live Search</button>
-                <button onclick="triggerQuickCommand('imgsearch')" style="font-size: 11px; padding: 6px 10px; flex: none; display: flex; align-items: center; gap: 4px; background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; cursor:pointer;">🌐 Google Images</button>
-                <button onclick="triggerQuickCommand('ascii')" style="font-size: 11px; padding: 6px 10px; flex: none; display: flex; align-items: center; gap: 4px; background: #ffffff !important; color: #000000 !important; border: 2px solid #000000 !important; cursor:pointer;">🎨 ASCII Art</button>
-                <button onclick="triggerQuickClear()" style="font-size: 11px; padding: 6px 10px; flex: none; display: flex; align-items: center; gap: 4px; background: #ffffff !important; color: #ef4444 !important; border: 2px solid #ef4444 !important; cursor:pointer;">🧹 Clear Chat</button>
-            </div>
-            
-            <!-- Hidden custom quick dialog boxes for commands to handle prompt parameters directly -->
-            <div id="quickCommandDialog" style="display: none; border: 2px solid var(--border); background: #ffffff; padding: 8px; margin-top: 8px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span id="quickDialogTitle" style="font-size: 11px; font-weight: bold; text-transform: uppercase; color: var(--accent);">Command Parameters</span>
-                    <button onclick="closeQuickDialog()" style="font-size: 9px; padding: 2px 6px; border: 1px solid var(--border) !important; background: transparent !important; color: #000 !important; cursor:pointer;">Cancel X</button>
-                </div>
-                <div style="display: flex; gap: 6px;">
-                    <input type="text" id="quickDialogInput" placeholder="Enter parameters..." style="flex: 1; padding: 6px; font-size: 12px; height: 32px; border: 2px solid var(--border); background: #ffffff; color: #000000; font-family: monospace;">
-                    <button id="quickDialogSubmitBtn" style="padding: 0 14px; font-size: 11px; height: 32px; background: #000000 !important; color: #ffffff !important; border: 2px solid #000000 !important; cursor:pointer;">Execute</button>
-                </div>
+                <div class="chat-line"><i>Snipe AI. (/i to gen image /s to search /is to image search)...</i></div>
             </div>
         </div>
 
@@ -1221,9 +1171,14 @@
                 let uniqueAsciiBoxId = "ascii-" + Math.floor(Math.random() * 99999);
                 let downloadBtn = hasEnd ? `<button class="ascii-download-btn" onclick="downloadAsciiLayout('${uniqueAsciiBoxId}', event)">Download ASCII .txt</button>` : "";
                 
+                let escapedAscii = coreAsciiContent
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+                
                 return `<b>${labelPrefix}:</b> ` + 
                      buildSentenceNodes(standardLeadText) + 
-                     `<div class="ascii-box" id="${uniqueAsciiBoxId}">${coreAsciiContent}</div>` +
+                     `<div class="ascii-box" id="${uniqueAsciiBoxId}">${escapedAscii}</div>` +
                      downloadBtn +
                      buildSentenceNodes(trailingStandardText);
             }

@@ -173,6 +173,144 @@ async function fetchDuckDuckGoResults(query: string): Promise<string> {
   return `- Context Status: Real-time network index points for '${query}' are currently compiling.`;
 }
 
+// Predefined beautiful ASCII Art catalog matching popular requests
+function getPredefinedAscii(prompt: string): string | null {
+  const q = prompt.toLowerCase().trim();
+  
+  if (q.includes("dragon")) {
+    return `             ___====-_  _-====___
+       _--^^^#####//      \\\\\\#####^^^--_
+    _-^##########// (    ) \\\\\\##########^-_
+   -############//  |\\^^/|  \\\\\\############-
+ _/############//   (@::@)   \\\\\\############\\_
+/#############((     \\\\\\//     ))#############\\
+-###############\\\\\\    (oo)    ///###############-
+-###############\\\\\\  / "" \\  ///###############-`;
+  }
+  
+  if (q.includes("cat")) {
+    return `      /\\_/\\
+    =( °.° )=
+      )   (  //
+     (___)(_//`;
+  }
+  
+  if (q.includes("skull")) {
+    return `       ______
+    .-"      "-.
+   /            \\
+  |              |
+  |,  .-.  .-.  ,|
+  | )(_ /  \\_ )( |
+  |/     /\\     \\|
+  (_     ^^     _)
+   \\__|IIIIII|__/
+    | \\IIIIII/ |
+    \\          /
+     \`--------\``;
+  }
+  
+  if (q.includes("heart")) {
+    return `    ******       ******
+  **      **   **      **
+**          ***          **
+**           *           **
+ **                     **
+   **                 **
+     **             **
+       **         **
+         **     **
+           *****`;
+  }
+  
+  if (q.includes("sword")) {
+    return `              /\\
+             /  \\
+            /    \\
+           /      \\
+          /        \\
+          ||  __  ||
+          || |  | ||
+          || |  | ||
+          || |  | ||
+          || |_ | ||
+          ||      ||
+          [========]
+             ||||
+             ||||
+            (====)`;
+  }
+  
+  if (q.includes("coffee") || q.includes("cup") || q.includes("tea")) {
+    return `       (  )   (  )
+        )  (   )  (
+       (____) (____)
+       |    | |    |___
+       |____| |____|   \\
+       |    | |    |___/
+       \\____/ \\____/`;
+  }
+  
+  if (q.includes("computer") || q.includes("pc") || q.includes("monitor") || q.includes("screen")) {
+    return ` _____________________
+|  _________________  |
+| |                 | |
+| |   Snipe OS v1   | |
+| |   System: OK    | |
+| |_________________| |
+|_____________________|
+    \\___________/
+     \\_________/
+   _______________
+  /_______________\\`;
+  }
+  
+  if (q.includes("castle")) {
+    return `          /\\              /\\
+         /  \\            /  \\
+        /    \\          /    \\
+       |======|        |======|
+       |  []  |        |  []  |
+       |  []  |________|  []  |
+       |  []  |  _  _  |  []  |
+       |======| | || | |======|
+       |      | | || | |      |
+       |   _  | | || | |  _   |
+       |  [_] | | || | | [_]  |
+       |      | | || | |      |
+       |______|________|______|`;
+  }
+  
+  if (q.includes("dog") || q.includes("puppy")) {
+    return `     /^ ^\\
+    / 0 0 \\
+    V\\ Y /V
+     / - \\
+    /| | |\\`;
+  }
+  
+  if (q.includes("guitar")) {
+    return `        ||
+        ||
+     ___||___
+    /   ||   \\
+   |    ()    |
+   |   (__)   |
+    \\________/`;
+  }
+  
+  if (q.includes("car")) {
+    return `      ______
+    _/  __  \\_
+   /  _/  \\_  \\
+  |  /      \\  |
+  |__|_______|_|
+    (O)     (O)`;
+  }
+  
+  return null;
+}
+
 // Convert message arrays into Gemini parts format
 function formatMessagesForGemini(messages: Array<{ role: string; content: string }>) {
   return messages.map(msg => {
@@ -559,7 +697,13 @@ app.post('/chat', async (req, res) => {
   // Handle ASCII command
   if (userMessage.toLowerCase().startsWith("/ascii ")) {
     const asciiPrompt = userMessage.slice(7).trim();
-    systemInstructions.push("The user wants an ASCII art layout representation. Return ONLY the structural ASCII art wrapped inside `[ASCII_START]` and `[ASCII_END]` tags. Do not put markdown code fences (like ```) around the tags or backticks; just output `[ASCII_START]` on its own line, then the beautiful art block, then `[ASCII_END]` on its own line. Make sure standard spaces and newlines are preserved perfectly.");
+    const staticArt = getPredefinedAscii(asciiPrompt);
+    if (staticArt) {
+      res.write(`[ASCII_START]\n${staticArt}\n[ASCII_END]`);
+      res.end();
+      return;
+    }
+    systemInstructions.push("The user wants an ASCII art representation. Return ONLY the structural ASCII art wrapped inside `[ASCII_START]` and `[ASCII_END]` tags. Do not put markdown code fences (like ```) around the tags or backticks; just output `[ASCII_START]` on its own line, then the beautiful art block, then `[ASCII_END]` on its own line. Make sure standard spaces and newlines are preserved perfectly.");
     userMessage = `Create a beautiful, highly detailed, large ASCII art representation representing: ${asciiPrompt}. Keep it clean, precise, and use standard visual characters.`;
   }
   // Handle search grounding
