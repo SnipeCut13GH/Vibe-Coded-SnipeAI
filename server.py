@@ -652,10 +652,14 @@ def api_sync_chat():
     if u not in chats:
         chats[u] = {}
         
-    first_msg = messages[0].get('content', 'Untitled Thread')
+    title = data.get('title')
+    if not title:
+        first_msg = messages[0].get('content', 'Untitled Thread')
+        title = first_msg[:18] + "..."
+        
     chats[u][session_id] = {
         "session_id": session_id,
-        "title": first_msg[:18] + "...",
+        "title": title,
         "messages": messages,
         "last_updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }

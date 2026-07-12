@@ -482,6 +482,114 @@
             display: block;
             font-weight: bold;
         }
+
+        .chat-inline-code {
+            font-family: monospace;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 1px 5px;
+            font-size: 0.9em;
+            border: 1px solid var(--border);
+            font-weight: bold;
+        }
+
+        .chat-highlight {
+            background: #fef08a;
+            color: #000000;
+            padding: 1px 4px;
+            font-weight: bold;
+            border: 1px dashed #ca8a04;
+        }
+
+        /* E-Ink / Kindle Optimized ChatGPT & Gemini Formatting Ribbon */
+        .ribbon-template-btn {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border: 2px solid #000000 !important;
+            padding: 3px 8px !important;
+            font-size: 11px !important;
+            font-weight: bold !important;
+            cursor: pointer;
+            border-radius: 0px !important;
+            text-transform: uppercase;
+        }
+        .ribbon-template-btn:hover {
+            background: #000000 !important;
+            color: #ffffff !important;
+        }
+        .ribbon-format-btn {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border: 2px solid #000000 !important;
+            padding: 2px 7px !important;
+            font-size: 11px !important;
+            cursor: pointer;
+            border-radius: 0px !important;
+            min-width: 24px;
+            text-align: center;
+        }
+        .ribbon-format-btn:hover {
+            background: #000000 !important;
+            color: #ffffff !important;
+        }
+        .ribbon-polish-btn {
+            background: #000000 !important;
+            color: #ffffff !important;
+            border: 2px solid #000000 !important;
+            padding: 2px 8px !important;
+            font-size: 11px !important;
+            font-weight: bold !important;
+            cursor: pointer;
+            border-radius: 0px !important;
+        }
+        .ribbon-polish-btn:hover {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        .regenerate-container {
+            margin-top: 6px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .regenerate-btn {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border: 2px solid #000000 !important;
+            padding: 2px 8px !important;
+            font-size: 10px !important;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 0px !important;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .regenerate-btn:hover {
+            background: #000000 !important;
+            color: #ffffff !important;
+        }
+        .export-btn {
+            background: #000000 !important;
+            color: #ffffff !important;
+            border: 2px solid #000000 !important;
+            padding: 4px 8px !important;
+            font-size: 11px !important;
+            font-weight: bold !important;
+            cursor: pointer;
+            border-radius: 0px !important;
+            text-transform: uppercase;
+        }
+        .export-btn:hover {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        .chat-line-footer {
+            margin-top: 4px;
+            display: flex;
+            gap: 6px;
+        }
     </style>
     <script>
         // Automatic AJAX/Fetch Credentials Interceptor for Session-less/Cookie-less Iframe Fallbacks
@@ -637,6 +745,7 @@
             <button onclick="toggleFlatBox('historyBlock')">History</button>
             <button onclick="toggleFlatBox('galleryBlock')">Gallery</button>
             <div id="statusLabel" style="font-weight:900; font-size:13px; color: #000000; padding: 0 10px; text-align: center; border: 2px solid #000000; background: #ffffff;">HOME MODE</div>
+            <button onclick="exportCurrentThread()" title="Export current chat thread as Markdown">Export</button>
             <button onclick="toggleFlatBox('settingsBlock')">Settings</button>
         </div>
 
@@ -679,6 +788,11 @@
                 <label><input type="checkbox" id="einkTextOnly" onchange="saveEinkOptions()"> Disable Images</label>
                 <label><input type="checkbox" id="einkScrollLock" onchange="saveEinkOptions()"> Scroll Lock</label>
                 <label><input type="checkbox" id="einkEnhancer" checked onchange="saveEinkOptions()"> Enhancer</label>
+            </div>
+
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 6px; font-size: 11px; text-transform: uppercase;">
+                <div><strong>Official:</strong> <a href="https://snipeai.onrender.com" target="_blank" style="color: var(--text); text-decoration: underline; font-weight: bold;">https://snipeai.onrender.com</a></div>
+                <div><strong>Official Hub:</strong> <a href="https://snipeai.onrender.com" target="_blank" style="color: var(--text); text-decoration: underline; font-weight: bold;">https://snipeai.onrender.com</a></div>
             </div>
         </div>
 
@@ -776,9 +890,41 @@
             </div>
         </div>
 
+        <!-- ChatGPT & Gemini-Inspired Kindle Optimization Ribbon -->
+        <div class="input-tools-ribbon" style="display: flex; flex-direction: column; background: var(--panel); border-top: 2px solid var(--border); padding: 6px 12px; gap: 6px;">
+            <!-- Row 1: Quick Helpers & Templates -->
+            <div style="display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; scrollbar-width: none;">
+                <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; align-self: center; margin-right: 4px; color: var(--text);">Quick:</span>
+                <button onclick="insertTemplate('Summarize')" class="ribbon-template-btn">📝 Summarize</button>
+                <button onclick="insertTemplate('Explain')" class="ribbon-template-btn">💡 Explain</button>
+                <button onclick="insertTemplate('Translate')" class="ribbon-template-btn">🇺🇸 Translate</button>
+                <button onclick="insertTemplate('FixCode')" class="ribbon-template-btn">🐛 Fix Code</button>
+                <button onclick="insertTemplate('Ascii')" class="ribbon-template-btn">🎨 ASCII Art</button>
+            </div>
+            
+            <!-- Row 2: Markdown shortcuts, AI polish, and Word Counter -->
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <div style="display: flex; gap: 4px; flex-wrap: wrap; align-items: center;">
+                    <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; margin-right: 4px; color: var(--text);">Style:</span>
+                    <button onclick="wrapSelectedText('**')" class="ribbon-format-btn" title="Bold"><b>B</b></button>
+                    <button onclick="wrapSelectedText('*')" class="ribbon-format-btn" title="Italic"><i>I</i></button>
+                    <button onclick="wrapSelectedText('__')" class="ribbon-format-btn" title="Underline"><u>U</u></button>
+                    <button onclick="wrapSelectedText('~~')" class="ribbon-format-btn" title="Strike"><del>S</del></button>
+                    <button onclick="wrapSelectedText('==')" class="ribbon-format-btn" title="Highlight"><mark style="background:#fef08a; padding:0 2px;">H</mark></button>
+                    <button onclick="wrapSelectedText('`')" class="ribbon-format-btn" title="Code"><code>&lt;/&gt;</code></button>
+                    <button onclick="wrapSelectedText('[ASCII]')" class="ribbon-format-btn" style="font-size: 10px; padding: 1px 6px;" title="ASCII wrapper"><b>ASCII</b></button>
+                </div>
+                
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span id="charCountDisplay" style="font-size: 10px; font-family: monospace; color: var(--text); opacity: 0.7;">0 chars</span>
+                    <button onclick="polishInputPrompt()" class="ribbon-polish-btn" title="AI Polish (ChatGPT/Gemini style prompt optimizer)">🪄 Polish</button>
+                </div>
+            </div>
+        </div>
+
         <div class="footer-input-row">
             <button class="p-btn" onclick="togglePlusRow()">+</button>
-            <input type="text" id="msgField" class="text-field-box" placeholder="Ask anything or use commands...">
+            <input type="text" id="msgField" class="text-field-box" oninput="updateCharCountDisplay()" placeholder="Ask anything or use commands...">
             <button class="s-btn" onclick="sendPayload()">Send</button>
         </div>
 
@@ -1195,6 +1341,17 @@
                 let safeCleanText = sentence.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                 if (!safeCleanText.trim()) return sentence;
                 
+                // Format markdown styles gracefully
+                safeCleanText = safeCleanText
+                    .replace(/`([^`\n]+)`/g, '<code class="chat-inline-code">$1</code>')
+                    .replace(/\*\*\*([^*]+)\*\*\*/g, '<b><i>$1</i></b>')
+                    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                    .replace(/\*([^*]+)\*/g, '<i>$1</i>')
+                    .replace(/_([^_]+)_/g, '<i>$1</i>')
+                    .replace(/__([^_]+)__/g, '<u>$1</u>')
+                    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+                    .replace(/==([^=]+)==/g, '<mark class="chat-highlight">$1</mark>');
+                
                 // Wrap every singular parsed sentence target inside a dedicated responsive node
                 return `<span class="sentence-node" onclick="tapSentenceToRefine(this, event)">${safeCleanText}</span>`;
             }).join("");
@@ -1363,20 +1520,26 @@
             }, assistantLine).then((finalText) => {
                 chatLogArray.push({ role: "assistant", content: finalText });
                 if(globalSyncConfig === "on") diskSync();
+                
+                // Add Regenerate button at the bottom of the assistant's response block
+                var footerDiv = document.createElement("div");
+                footerDiv.className = "chat-line-footer";
+                footerDiv.innerHTML = `<button class="regenerate-btn" onclick="regenerateResponse()">🔄 Regenerate</button>`;
+                assistantLine.appendChild(footerDiv);
             });
         }
 
         function diskSync() {
             if(chatLogArray.length === 0) return;
             var localDB = JSON.parse(localStorage.getItem("snipe_local_chats_" + userIdentity) || "{}");
-            localDB[activeSessionId] = { session_id: activeSessionId, title: chatLogArray[0].content.substring(0, 18), messages: chatLogArray };
+            localDB[activeSessionId] = { session_id: activeSessionId, title: (localDB[activeSessionId] && localDB[activeSessionId].title) ? localDB[activeSessionId].title : chatLogArray[0].content.substring(0, 18), messages: chatLogArray };
             localStorage.setItem("snipe_local_chats_" + userIdentity, JSON.stringify(localDB));
 
             var xhr = new XMLHttpRequest();
             xhr.open("POST", "/api/sync-chat", true);
             xhr.setRequestHeader("Content-Type", "application/json");
             xhr.onreadystatechange = function() { if(xhr.readyState === 4) loadLogsIndex(); };
-            xhr.send(JSON.stringify({ session_id: activeSessionId, messages: chatLogArray }));
+            xhr.send(JSON.stringify({ session_id: activeSessionId, title: localDB[activeSessionId].title, messages: chatLogArray }));
         }
 
         function loadLogsIndex() {
@@ -1402,14 +1565,18 @@
             stack.innerHTML = "";
             for(var i=0; i<chats.length; i++) {
                 var c = chats[i];
-                stack.innerHTML += "<div class='log-row' style='display:flex; justify-content:space-between; margin-bottom:4px; background:#f1f5f9; padding:6px 10px; border-radius:8px; font-size:12px;'> " +
-                    "<span onclick='pullSavedLog(\"" + encodeURIComponent(JSON.stringify(c.messages)) + "\",\"" + c.session_id + "\")' style='cursor:pointer; font-weight:bold; color:var(--accent);'>" + c.title + "</span>" +
-                    "<span onclick='killSavedLog(\"" + c.session_id + "\")' style='cursor:pointer; color:#ef4444;'>[Delete]</span>" +
+                stack.innerHTML += "<div class='log-row' style='display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; background:#ffffff; border:2px solid var(--border); padding:6px 10px; border-radius:0px !important; font-size:12px;'> " +
+                    "<span onclick='pullSavedLog(\"" + encodeURIComponent(JSON.stringify(c.messages)) + "\",\"" + c.session_id + "\")' style='cursor:pointer; font-weight:bold; color:var(--text); flex-grow:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; margin-right:8px;'>" + c.title + "</span>" +
+                    "<div style='display:flex; gap:6px; flex-shrink:0;'>" +
+                        "<span onclick='renameSavedLog(\"" + c.session_id + "\", event)' style='cursor:pointer; color:var(--text); text-decoration:underline;'>[Rename]</span>" +
+                        "<span onclick='killSavedLog(\"" + c.session_id + "\", event)' style='cursor:pointer; color:#ef4444; text-decoration:underline;'>[Delete]</span>" +
+                    "</div>" +
                 "</div>";
             }
         }
 
-        function killSavedLog(sId) {
+        function killSavedLog(sId, event) {
+            if(event) event.stopPropagation();
             var localDB = JSON.parse(localStorage.getItem("snipe_local_chats_" + userIdentity) || "{}");
             delete localDB[sId];
             localStorage.setItem("snipe_local_chats_" + userIdentity, JSON.stringify(localDB));
@@ -1438,9 +1605,201 @@
                 } else {
                     rowItem.innerHTML = segmentTextIntoTappableHTML(tag, c);
                 }
+                
+                // If last message and from assistant, add Regenerate!
+                if(i === chatLogArray.length - 1 && chatLogArray[i].role === "assistant") {
+                    var footerDiv = document.createElement("div");
+                    footerDiv.className = "chat-line-footer";
+                    footerDiv.innerHTML = `<button class="regenerate-btn" onclick="regenerateResponse()">🔄 Regenerate</button>`;
+                    rowItem.appendChild(footerDiv);
+                }
+                
                 out.appendChild(rowItem);
             }
             scrollViewportToBottom();
+        }
+
+        // --- ChatGPT & Gemini-Inspired Kindle Optimization Features ---
+
+        function updateCharCountDisplay() {
+            var msgField = document.getElementById("msgField");
+            var display = document.getElementById("charCountDisplay");
+            if (msgField && display) {
+                var len = msgField.value.length;
+                var wordCount = msgField.value.trim() ? msgField.value.trim().split(/\s+/).length : 0;
+                display.innerText = len + " chars, " + wordCount + " words";
+            }
+        }
+
+        function insertTemplate(type) {
+            var msgField = document.getElementById("msgField");
+            if (!msgField) return;
+            var text = "";
+            if (type === 'Summarize') {
+                text = "Summarize the following text in clean bullet points:\n\n";
+            } else if (type === 'Explain') {
+                text = "Explain this concept in simple terms for a beginner:\n\n";
+            } else if (type === 'Translate') {
+                text = "Translate the following to clear, natural English:\n\n";
+            } else if (type === 'FixCode') {
+                text = "Analyze this code, find any bugs, and output the corrected version:\n\n";
+            } else if (type === 'Ascii') {
+                text = "/ascii ";
+            }
+            msgField.value = text + msgField.value;
+            msgField.focus();
+            updateCharCountDisplay();
+        }
+
+        function wrapSelectedText(marker) {
+            var msgField = document.getElementById("msgField");
+            if (!msgField) return;
+            var start = msgField.selectionStart;
+            var end = msgField.selectionEnd;
+            var text = msgField.value;
+            
+            if (start !== undefined && end !== undefined && start !== end) {
+                var selected = text.substring(start, end);
+                var replacement = "";
+                if (marker === '[ASCII]') {
+                    replacement = "```ascii\n" + selected + "\n```";
+                } else {
+                    replacement = marker + selected + marker;
+                }
+                msgField.value = text.substring(0, start) + replacement + text.substring(end);
+                msgField.selectionStart = start + marker.length;
+                msgField.selectionEnd = start + marker.length + selected.length;
+            } else {
+                if (marker === '[ASCII]') {
+                    msgField.value += "```ascii\n\n```";
+                } else {
+                    msgField.value += marker + marker;
+                }
+            }
+            msgField.focus();
+            updateCharCountDisplay();
+        }
+
+        function polishInputPrompt() {
+            var msgField = document.getElementById("msgField");
+            if (!msgField) return;
+            var val = msgField.value.trim();
+            if (!val) {
+                alert("Please enter a draft prompt to polish first.");
+                return;
+            }
+            
+            var display = document.getElementById("charCountDisplay");
+            var originalText = display.innerText;
+            display.innerText = "🪄 Polishing...";
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/api/refine", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        var res = JSON.parse(xhr.responseText);
+                        if (res.success && res.result) {
+                            msgField.value = res.result.trim();
+                        } else {
+                            alert("Could not polish prompt: " + (res.error || "Server anomaly"));
+                        }
+                    } else {
+                        alert("Communication with polishing terminal dropped.");
+                    }
+                    updateCharCountDisplay();
+                }
+            };
+            xhr.send(JSON.stringify({ 
+                sentence: val, 
+                instruction: "Polishing and improving user prompt: rewrite, refine, and expand this prompt to get the best detailed response from standard chat models, but keep it clear and to the point. Output ONLY the rewritten prompt without any preamble.", 
+                selected_model: document.getElementById("selectedModel").value 
+            }));
+        }
+
+        function exportCurrentThread() {
+            if (chatLogArray.length === 0) {
+                alert("No chat logs to export in this thread.");
+                return;
+            }
+            var output = "# Snipe AI - Chat Thread Export\n";
+            output += "Generated: " + new Date().toLocaleString() + "\n";
+            output += "Session ID: " + activeSessionId + "\n";
+            output += "=========================================\n\n";
+            
+            for (var i = 0; i < chatLogArray.length; i++) {
+                var role = chatLogArray[i].role === "user" ? "USER" : "SNIPE AI";
+                output += "### [" + role + "]\n";
+                output += chatLogArray[i].content + "\n\n";
+                output += "-----------------------------------------\n\n";
+            }
+            
+            var blob = new Blob([output], { type: "text/markdown;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = "snipe_chat_export_" + activeSessionId + ".md";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function renameSavedLog(sId, event) {
+            if(event) event.stopPropagation();
+            var localDB = JSON.parse(localStorage.getItem("snipe_local_chats_" + userIdentity) || "{}");
+            var chat = localDB[sId];
+            if(!chat) return;
+            var newTitle = prompt("Enter new title for this chat thread:", chat.title);
+            if(newTitle === null) return;
+            newTitle = newTitle.trim();
+            if(!newTitle) return;
+            
+            chat.title = newTitle;
+            localDB[sId] = chat;
+            localStorage.setItem("snipe_local_chats_" + userIdentity, JSON.stringify(localDB));
+            renderLogsList(Object.values(localDB));
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", "/api/sync-chat", true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.send(JSON.stringify({ session_id: sId, title: newTitle, messages: chat.messages }));
+        }
+
+        function regenerateResponse() {
+            var lastUserIdx = -1;
+            for (var i = chatLogArray.length - 1; i >= 0; i--) {
+                if (chatLogArray[i].role === "user") {
+                    lastUserIdx = i;
+                    break;
+                }
+            }
+            if (lastUserIdx === -1) {
+                alert("No previous message to regenerate.");
+                return;
+            }
+            
+            var originalPrompt = chatLogArray[lastUserIdx].content;
+            chatLogArray = chatLogArray.slice(0, lastUserIdx);
+            
+            var out = document.getElementById("outputLines");
+            out.innerHTML = "<div class='chat-line'><i>Workspace console viewport refreshed.</i></div>";
+            for (var i = 0; i < chatLogArray.length; i++) {
+                var tag = chatLogArray[i].role === "user" ? "Me" : "Snipe AI";
+                var c = chatLogArray[i].content;
+                var rowItem = document.createElement("div");
+                rowItem.className = "chat-line";
+                if (c.startsWith("RENDER_IMG_FLAG:")) {
+                    rowItem.innerHTML = `<b>${tag}:</b> ` + createRenderNodeMarkup(c.replace("RENDER_IMG_FLAG:", ""));
+                } else {
+                    rowItem.innerHTML = segmentTextIntoTappableHTML(tag, c);
+                }
+                out.appendChild(rowItem);
+            }
+            
+            document.getElementById("msgField").value = originalPrompt;
+            sendPayload();
         }
 
         function searchLogsInline() {

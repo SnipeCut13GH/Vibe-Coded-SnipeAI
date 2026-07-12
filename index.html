@@ -482,6 +482,24 @@
             display: block;
             font-weight: bold;
         }
+
+        .chat-inline-code {
+            font-family: monospace;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 1px 5px;
+            font-size: 0.9em;
+            border: 1px solid var(--border);
+            font-weight: bold;
+        }
+
+        .chat-highlight {
+            background: #fef08a;
+            color: #000000;
+            padding: 1px 4px;
+            font-weight: bold;
+            border: 1px dashed #ca8a04;
+        }
     </style>
     <script>
         // Automatic AJAX/Fetch Credentials Interceptor for Session-less/Cookie-less Iframe Fallbacks
@@ -679,6 +697,11 @@
                 <label><input type="checkbox" id="einkTextOnly" onchange="saveEinkOptions()"> Disable Images</label>
                 <label><input type="checkbox" id="einkScrollLock" onchange="saveEinkOptions()"> Scroll Lock</label>
                 <label><input type="checkbox" id="einkEnhancer" checked onchange="saveEinkOptions()"> Enhancer</label>
+            </div>
+
+            <div style="margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 6px; font-size: 11px; text-transform: uppercase;">
+                <div><strong>Official:</strong> <a href="https://snipeai.onrender.com" target="_blank" style="color: var(--text); text-decoration: underline; font-weight: bold;">https://snipeai.onrender.com</a></div>
+                <div><strong>Official Hub:</strong> <a href="https://snipeai.onrender.com" target="_blank" style="color: var(--text); text-decoration: underline; font-weight: bold;">https://snipeai.onrender.com</a></div>
             </div>
         </div>
 
@@ -1194,6 +1217,17 @@
             return rawSentences.map(sentence => {
                 let safeCleanText = sentence.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                 if (!safeCleanText.trim()) return sentence;
+                
+                // Format markdown styles gracefully
+                safeCleanText = safeCleanText
+                    .replace(/`([^`\n]+)`/g, '<code class="chat-inline-code">$1</code>')
+                    .replace(/\*\*\*([^*]+)\*\*\*/g, '<b><i>$1</i></b>')
+                    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+                    .replace(/\*([^*]+)\*/g, '<i>$1</i>')
+                    .replace(/_([^_]+)_/g, '<i>$1</i>')
+                    .replace(/__([^_]+)__/g, '<u>$1</u>')
+                    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+                    .replace(/==([^=]+)==/g, '<mark class="chat-highlight">$1</mark>');
                 
                 // Wrap every singular parsed sentence target inside a dedicated responsive node
                 return `<span class="sentence-node" onclick="tapSentenceToRefine(this, event)">${safeCleanText}</span>`;
