@@ -1,0 +1,8 @@
+{
+  "name": "Snipe AI Studio",
+  "description": "An advanced, full-featured AI suite featuring sandboxed code generation, real-time collab workspace rooms, custom persona fine-tuning, search grounding, image rendering, and ASCII art creators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "snipe-ai",
+  "version": "1.0.0",
+  "description": "Snipe AI Studio",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "start": "node dist/server.cjs",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "ejs": "^3.1.10",
+    "dotenv": "^16.4.5",
+    "axios": "^1.7.2",
+    "@google/genai": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "esbuild": "^0.23.0",
+    "@types/express": "^4.17.21",
+    "@types/express-session": "^1.18.0",
+    "@types/node": "^22.5.4",
+    "typescript": "^5.5.4"
+  }
+}
