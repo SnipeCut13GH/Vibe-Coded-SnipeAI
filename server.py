@@ -513,6 +513,12 @@ def route_chat():
             return Response(gen_ascii_stream(), content_type='text/event-stream')
             
     system_instructions = [f"You are Snipe AI. {persona}"]
+    system_instructions.append(
+        "You have advanced cognitive routing capabilities. Carefully analyze the user's input to determine if they want to generate an image or create ASCII art:\n"
+        "1. IMAGE GENERATION: If the user asks you to generate, draw, render, create, or paint a picture, image, photo, or portrait (e.g., 'hey gen a pic of cat', 'draw a beautiful sunset', 'make an image of a cybernetic tiger') and they are NOT asking for ASCII, you MUST decide to generate an image. To trigger image generation, you MUST output ONLY the exact prefix 'RENDER_IMG_FLAG:' followed by a clear, high-quality, descriptive prompt for generating the image, and nothing else! For example: 'RENDER_IMG_FLAG:A cute black cat sitting on a windowsill, woodcut style'. Do not include any greeting, explanation, preamble, or markdown code block.\n"
+        "2. ASCII ART GENERATION: If the user asks you to generate ASCII art, draw using ASCII, or mentions the word 'ascii' in their request (e.g., 'hey gen a pic of cat with ascii', 'draw a heart with ascii', 'cat ascii art'), you MUST generate the ASCII art and output it wrapped between '[ASCII_START]\n' and '\n[ASCII_END]' tags. Ensure the ASCII art is beautifully aligned, legibly structured, and fully complete. Do not include any conversational filler or code block wraps.\n"
+        "3. STANDARD DIALOGUE: If the user is just chatting or asking a question that doesn't involve drawing or image generation or ASCII art, answer normally."
+    )
     
     # Grounding context inject
     if message.lower().startswith("/s ") or always_live:

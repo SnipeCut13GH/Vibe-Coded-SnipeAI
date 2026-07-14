@@ -388,6 +388,62 @@ async function askAiToEnhancePrompt(shortPrompt: string, history: Array<{ role: 
   return shortPrompt.replace(/['"\\]/g, "");
 }
 
+async function autoDetectIntentAndRewrite(userMessage: string): Promise<string> {
+  const msgLower = userMessage.toLowerCase().trim();
+  if (msgLower.startsWith("/") || msgLower === "clear") {
+    return userMessage;
+  }
+  
+  const systemInstruction = (
+    "You are an intelligent intent router. Your job is to classify the user's natural language request into one of the following special actions if applicable, or leave it as a general chat if none apply.\n" +
+    "The categories are:\n" +
+    "1. GENERATE_IMAGE: The user wants to generate or draw an image/picture/illustration (e.g., 'draw a picture of a kitten', 'show me a sunset image', 'generate a pic of a car'). Rewrite the message to start with the prefix `/i ` followed by the pure image description.\n" +
+    "2. GENERATE_ASCII: The user wants to generate ASCII art (e.g., 'draw an ascii cat', 'gen a skull with ascii', 'can you make a coffee cup in ascii'). Rewrite the message to start with the prefix `/ascii ` followed by the subject of the ASCII art.\n" +
+    "3. NATIVE_SEARCH: The user wants live, current web search data or news (e.g., 'search for SpaceX latest launch', 'what is the weather today in New York?'). Rewrite the message to start with the prefix `/s ` followed by the search query.\n" +
+    "4. IMAGE_SEARCH: The user wants a redirection to Google Images search (e.g., 'search google images for cute pandas', 'show me pictures of retro tape on google images'). Rewrite the message to start with the prefix `/is ` followed by the query.\n" +
+    "5. CHAT: For any other general, standard, or creative conversation, advice, code generation, coding support, or queries that do not fall clearly under the special categories above.\n\n" +
+    "Response Rule:\n" +
+    "- If the intent fits 1, 2, 3, or 4, output ONLY the rewritten message starting with the specified prefix (e.g., '/i a cute kitten playing with ball' or '/ascii cat' or '/s SpaceX latest launch'). Do not add any conversational preamble, explanations, or quotes; start immediately with the slash command.\n" +
+    "- If it is a standard conversation or none of the above fit, output the user's message exactly as is, without any modifications, headers, prefix or markdown."
+  );
+
+  if (hasGroq) {
+    try {
+      const response = await axios.post("https://api.groq.com/openai/v1/chat/completions", {
+        model: PRIMARY_MODEL,
+        messages: [
+          { role: "system", content: systemInstruction },
+          { role: "user", content: userMessage }
+        ],
+        temperature: 0.1,
+        max_tokens: 150
+      }, {
+        headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+        timeout: 4000
+      });
+      if (response.status === 200) {
+        const text = response.data.choices[0].message.content.trim();
+        if (text) {
+          return text;
+        }
+      }
+    } catch {}
+  } else if (ai) {
+    try {
+      const formatted = prepareGeminiParams(systemInstruction, [{ role: "user", content: userMessage }]);
+      const res = await ai.models.generateContent({
+        model: "gemini-3.5-flash",
+        contents: formatted.contents,
+        config: formatted.config
+      });
+      if (res.text) {
+        return res.text.trim();
+      }
+    } catch {}
+  }
+  return userMessage;
+}
+
 // Middleware for authentication checks
 function enforceActiveSession(req: express.Request, res: express.Response, next: express.NextFunction) {
   if (!req.session || !req.session.username) {
@@ -649,6 +705,9 @@ app.post('/chat', async (req, res) => {
     res.end();
     return;
   }
+
+  // AI Think-and-Select Intent Routing
+  userMessage = await autoDetectIntentAndRewrite(userMessage);
 
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
