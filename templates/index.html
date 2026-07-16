@@ -117,6 +117,20 @@
             z-index: 5;
             box-shadow: 0 10px 25px rgba(0,0,0,0.04) !important;
         }
+
+        @keyframes fadeInSlide {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        body.animations-enabled .chat-line {
+            animation: fadeInSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        body.animations-enabled .panel-drawer {
+            animation: fadeInSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         .viewport-stream {
             flex: 1;
             overflow-y: auto;
@@ -862,6 +876,7 @@
                 <label><input type="checkbox" id="einkTextOnly" onchange="saveEinkOptions()"> Disable Images</label>
                 <label><input type="checkbox" id="einkScrollLock" onchange="saveEinkOptions()"> Scroll Lock</label>
                 <label><input type="checkbox" id="einkEnhancer" checked onchange="saveEinkOptions()"> Enhancer</label>
+                <label><input type="checkbox" id="uiAnimationsToggle" onchange="saveEinkOptions()"> UI Animations</label>
             </div>
 
             <div style="margin-top: 10px; padding-top: 8px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 6px; font-size: 11px; text-transform: uppercase;">
@@ -1209,12 +1224,29 @@
             localStorage.setItem("snipe_eink_textonly", document.getElementById("einkTextOnly").checked);
             localStorage.setItem("snipe_eink_scrolllock", document.getElementById("einkScrollLock").checked);
             localStorage.setItem("snipe_eink_enhancer", document.getElementById("einkEnhancer").checked);
+            localStorage.setItem("snipe_ui_animations", document.getElementById("uiAnimationsToggle").checked);
+            applyUiAnimations();
         }
 
         function loadEinkOptions() {
             document.getElementById("einkTextOnly").checked = localStorage.getItem("snipe_eink_textonly") === "true";
             document.getElementById("einkScrollLock").checked = localStorage.getItem("snipe_eink_scrolllock") === "true";
             document.getElementById("einkEnhancer").checked = localStorage.getItem("snipe_eink_enhancer") !== "false";
+            
+            var animToggle = document.getElementById("uiAnimationsToggle");
+            if(animToggle) {
+                animToggle.checked = localStorage.getItem("snipe_ui_animations") === "true";
+            }
+            applyUiAnimations();
+        }
+
+        function applyUiAnimations() {
+            var animToggle = document.getElementById("uiAnimationsToggle");
+            if (animToggle && animToggle.checked) {
+                document.body.classList.add("animations-enabled");
+            } else {
+                document.body.classList.remove("animations-enabled");
+            }
         }
 
         function setSyncStateMode(val) {
