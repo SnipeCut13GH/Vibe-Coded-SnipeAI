@@ -247,6 +247,106 @@
             border: 1px dashed #000000;
             text-align: center;
         }
+        .perchance-card {
+            margin-top: 8px;
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 14px !important;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .perchance-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text);
+        }
+        .perchance-badge {
+            font-size: 10px;
+            background: #e2e8f0;
+            color: #0f172a;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .perchance-prompt-box {
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: var(--text);
+            user-select: all;
+            -webkit-user-select: all;
+            word-break: break-word;
+        }
+        .perchance-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .perchance-btn {
+            font-size: 11.5px !important;
+            padding: 6px 12px !important;
+            border-radius: 16px !important;
+            border: 1.5px solid var(--border) !important;
+            background: #ffffff !important;
+            color: var(--text) !important;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .perchance-btn:hover {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+            border-color: var(--accent) !important;
+        }
+        .perchance-btn-primary {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+            border-color: var(--accent) !important;
+        }
+        .perchance-btn-primary:hover {
+            background: #1e293b !important;
+            color: #ffffff !important;
+        }
+        .perchance-modal-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 94%;
+            max-width: 900px;
+            height: 86vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1.5px solid var(--border);
+        }
+        .perchance-modal-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-bottom: 1.5px solid var(--border);
+            font-size: 12px;
+        }
+        .perchance-modal-frame {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #ffffff;
+        }
         
         .img-loader-overlay {
             position: absolute;
@@ -1023,6 +1123,22 @@
         <img id="modalTargetImg" src="" alt="View Node">
     </div>
 
+    <div id="perchanceModal" class="modal-view" onclick="closePerchanceModal()">
+        <div class="perchance-modal-panel" onclick="event.stopPropagation();">
+            <div class="perchance-modal-bar">
+                <div style="flex:1; min-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <b>Prompt:</b> <span id="perchanceModalPrompt"></span>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="perchance-btn" onclick="copyPerchanceModalPrompt(this)">📋 Copy</button>
+                    <a class="perchance-btn perchance-btn-primary" href="https://perchance.org/ai-text-to-image" target="_blank" rel="noopener noreferrer">Open Tab</a>
+                    <button type="button" class="perchance-btn" onclick="closePerchanceModal()">Close</button>
+                </div>
+            </div>
+            <iframe id="perchanceModalIframe" class="perchance-modal-frame" src="about:blank" title="Perchance AI Text to Image"></iframe>
+        </div>
+    </div>
+
     <script>
         var activeSessionId = "s-" + Math.random().toString(36).substring(2, 9);
         var chatLogArray = [];
@@ -1366,31 +1482,110 @@
             }
         }
 
+        function escapeHtmlAttr(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function fallbackCopyText(text, btn) {
+            try {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                if (btn) {
+                    var orig = btn.innerText;
+                    btn.innerText = "✓ Copied!";
+                    setTimeout(function() { btn.innerText = orig; }, 1600);
+                }
+            } catch (e) {}
+        }
+
+        function copyPerchancePrompt(cardId, btn) {
+            var promptEl = document.getElementById(cardId + "-prompt");
+            if (!promptEl) return;
+            var text = promptEl.innerText || promptEl.textContent || "";
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    if (btn) {
+                        var orig = btn.innerText;
+                        btn.innerText = "✓ Copied!";
+                        setTimeout(function() { btn.innerText = orig; }, 1600);
+                    }
+                }).catch(function() {
+                    fallbackCopyText(text, btn);
+                });
+            } else {
+                fallbackCopyText(text, btn);
+            }
+        }
+
+        function copyPerchanceModalPrompt(btn) {
+            var el = document.getElementById("perchanceModalPrompt");
+            if (!el) return;
+            var text = el.innerText || el.textContent || "";
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    if (btn) {
+                        var orig = btn.innerText;
+                        btn.innerText = "✓ Copied!";
+                        setTimeout(function() { btn.innerText = orig; }, 1600);
+                    }
+                }).catch(function() {
+                    fallbackCopyText(text, btn);
+                });
+            } else {
+                fallbackCopyText(text, btn);
+            }
+        }
+
+        function openPerchanceModal(cardId) {
+            var promptEl = document.getElementById(cardId + "-prompt");
+            var promptText = promptEl ? (promptEl.innerText || promptEl.textContent || "") : "";
+            copyPerchancePrompt(cardId, null);
+            var modalPrompt = document.getElementById("perchanceModalPrompt");
+            var iframe = document.getElementById("perchanceModalIframe");
+            if (modalPrompt) modalPrompt.innerText = promptText;
+            if (iframe) iframe.src = "https://perchance.org/ai-text-to-image";
+            document.getElementById("perchanceModal").style.display = "flex";
+        }
+
+        function closePerchanceModal() {
+            document.getElementById("perchanceModal").style.display = "none";
+            var iframe = document.getElementById("perchanceModalIframe");
+            if (iframe) iframe.src = "about:blank";
+        }
+
         function createRenderNodeMarkup(promptStr) {
             if (document.getElementById("einkTextOnly").checked) {
                 return "<div class='img-hidden-placeholder'>[Image Blocked]</div>";
             }
-            var elId = "img-node-" + Math.floor(Math.random() * 99999);
-            var seed = Math.floor(Math.random() * 1000000);
-            var targetSrc = "https://image.pollinations.ai/p/" + encodeURIComponent(promptStr) + "?width=600&height=500&model=flux&enhance=true&nologo=true&seed=" + seed;
+            var cardId = "perchance-" + Math.floor(Math.random() * 1000000);
+            var safePrompt = escapeHtmlAttr(promptStr);
 
             return `
-            <div class='img-container-wrapper' onclick='event.stopPropagation();'>
-                <div class='img-loader-overlay' id='loader-${elId}'>
-                    <div class='spinner'></div>Loading Unfiltered Element...
+            <div class="perchance-card" id="${cardId}" onclick="event.stopPropagation();">
+                <div class="perchance-card-header">
+                    <span>🖼️ Perchance AI Image Prompt</span>
+                    <span class="perchance-badge">perchance.org</span>
                 </div>
-                <img 
-                    id='img-el-${elId}' 
-                    src="${targetSrc}"
-                    class='img-render loading'
-                    onclick='openFullscreenImage("${targetSrc}")'
-                    onload="
-                        this.classList.remove('loading');
-                        document.getElementById('loader-${elId}').style.display='none';
-                        saveImageToGallery('${targetSrc}', '${promptStr}');
-                        scrollViewportToBottom();
-                    "
-                >
+                <div class="perchance-prompt-box" id="${cardId}-prompt">${safePrompt}</div>
+                <div class="perchance-actions">
+                    <button type="button" class="perchance-btn" onclick="copyPerchancePrompt('${cardId}', this)">📋 Copy Prompt</button>
+                    <a class="perchance-btn perchance-btn-primary" href="https://perchance.org/ai-text-to-image" target="_blank" rel="noopener noreferrer" onclick="copyPerchancePrompt('${cardId}', null)">🚀 Open Perchance AI</a>
+                    <button type="button" class="perchance-btn" onclick="openPerchanceModal('${cardId}')">🪟 Open In-App</button>
+                </div>
             </div>`;
         }
 

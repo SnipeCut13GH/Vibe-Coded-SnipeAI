@@ -713,7 +713,7 @@ app.post('/chat', async (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('X-Accel-Buffering', 'no');
 
-  // Pollinations AI Trigger
+  // Perchance AI Image Trigger
   if (userMessage.toLowerCase().startsWith("/i ")) {
     let rawPrompt = userMessage.slice(3).trim();
     if (use_enhancer) {
